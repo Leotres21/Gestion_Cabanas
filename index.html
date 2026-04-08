@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva tu Cabaña Ideal</title>
+    
+    <!-- Fuentes Premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- CSS y Supabase -->
+    <link rel="stylesheet" href="css/main.css">
+    
+    <!-- Flatpickr Calendario -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    
+    <!-- Navegación -->
+    <nav class="navbar glassmorphism">
+        <div class="container nav-content">
+            <h1 class="logo">Nature<span>Retreats</span></h1>
+            <!-- UI/UX: Botón Hamburger Mobile -->
+            <button class="mobile-menu-toggle" id="mobile-menu-btn" aria-label="Abrir menú">
+                <i class="ph ph-list"></i>
+            </button>
+            <ul class="nav-links" id="nav-links-menu">
+                <li><a href="#destinos">Destinos</a></li>
+                <li><a href="#experiencia">La Experiencia</a></li>
+                <li>
+                    <a href="admin.html" class="btn-outline adaptive-btn">
+                        <span class="icon"><i class="ph ph-user"></i></span>
+                        <span class="label">Ingreso Socios</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+            <h2 class="title-serif">Desconecta del mundo. <br>Reconecta contigo.</h2>
+            <p class="subtitle">Descubre nuestra selección curada de cabañas premium, diseñadas para brindar máxima privacidad y confort en el corazón de la naturaleza.</p>
+            <a href="#destinos" class="btn-primary adaptive-btn">
+                <span class="icon"><i class="ph ph-compass"></i></span>
+                <span class="label">Explorar Cabañas</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Sección Cabañas (Catálogo Dinámico) -->
+    <section id="destinos" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h3>Colección Exclusiva</h3>
+                <p>Nuestras estancias más deseadas para tu próxima escapada.</p>
+            </div>
+
+            <!-- UI/UX: Barra de Filtros (Adaptive & Semantic) -->
+            <details class="filter-bar">
+                <summary class="filter-toggle adaptive-btn btn-outline" data-action="toggle-filters">
+                    <span class="icon"><i class="ph ph-faders"></i></span>
+                    <span class="label">Filtros</span>
+                </summary>
+                <div class="filter-options">
+                    <button class="filter-chip active" data-filter="all">Todas</button>
+                    <button class="filter-chip" data-filter="mountain"><i class="ph ph-mountains"></i> Montaña</button>
+                    <button class="filter-chip" data-filter="beach"><i class="ph ph-waves"></i> Playa</button>
+                    <button class="filter-chip" data-filter="forest"><i class="ph ph-tree"></i> Bosque</button>
+                </div>
+            </details>
+            
+            <!-- Contenedor donde JS inyectará las cabañas de Supabase -->
+            <div id="cabins-grid" class="grid-container">
+                
+                <!-- Skeleton Loader / Estado Vacío (Se reemplazará con JS) -->
+                <div class="cabin-card loading-skeleton">
+                    <div class="skeleton-img"></div>
+                    <div class="skeleton-text"></div>
+                    <div class="skeleton-text short"></div>
+                </div>
+                <div class="cabin-card loading-skeleton">
+                    <div class="skeleton-img"></div>
+                    <div class="skeleton-text"></div>
+                    <div class="skeleton-text short"></div>
+                </div>
+                <div class="cabin-card loading-skeleton">
+                    <div class="skeleton-img"></div>
+                    <div class="skeleton-text"></div>
+                    <div class="skeleton-text short"></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- VISTA DE DETALLE CABAÑA SPA (Ocasionada por JS, oculta por defecto) -->
+    <article id="cabin-detail-view" class="detail-view" style="display: none;">
+        <div class="container detail-container">
+            
+            <button class="btn-back" id="btn-back-catalog"><i class="ph-bold ph-arrow-left"></i> Volver al catálogo</button>
+
+            <!-- 1. Galería Principal (Airbnb Style 5 fotos) -->
+            <div class="detail-gallery" id="det-gallery-container">
+                <div class="gallery-main">
+                    <img id="det-img-main" src="" alt="Cabaña Principal">
+                </div>
+                <div class="gallery-grid" id="det-gallery-grid">
+                    <!-- JS inyectará 4 thumbnails adicionales -->
+                </div>
+            </div>
+
+            <!-- Estructura Dos Columnas -->
+            <div class="detail-content-grid">
+                
+                <!-- Info Principal -->
+                <div class="detail-info">
+                    <div class="detail-header">
+                        <h1 id="det-name" class="title-serif">Nombre de Cabaña</h1>
+                        
+                        <div class="detail-caption-tags">
+                            <span id="det-location">Ubicación</span>
+                        </div>
+
+                        <div class="detail-meta">
+                            <span id="det-capacity"><i class="ph ph-users"></i> Capacidad</span>
+                            <span id="det-type"><i class="ph ph-house"></i> Tipo</span>
+                        </div>
+                        <div class="detail-tags" id="det-tags">
+                            <!-- JS Tags -->
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Acerca de este refugio</h3>
+                        <p id="det-desc" class="desc-text"></p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Lo que ofrece este lugar</h3>
+                        <div class="amenities-grid" id="det-amenities">
+                            <!-- JS Amenidades -->
+                        </div>
+                    </div>
+
+                    <div class="detail-section calendar-section-wrap">
+                        <h3>Disponibilidad</h3>
+                        <p style="color:var(--clr-text-muted); margin-bottom:15px; font-size:0.95rem;">Selecciona tus fechas para ver el precio exacto y disponibilidad real.</p>
+                        <div class="calendar-wrapper" id="det-calendar-wrapper">
+                            <input type="text" id="calendar-picker" placeholder="Cargando calendario...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta Sticky de Reserva -->
+                <div class="detail-sidebar">
+                    <div class="booking-card glassmorphism">
+                        <div class="booking-price"><strong id="det-price">$0</strong> <span style="font-size:1rem; font-weight:400; color:var(--clr-text-muted);">/ noche</span></div>
+                        <div class="booking-meta" id="det-min-nights">Mínimo 1 noche</div>
+                        
+                        <div id="booking-total-calc" style="display:none; margin: 20px 0; padding-top:20px; border-top:1px solid var(--clr-border);">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                <span id="calc-nights-text">x noches</span>
+                                <span id="calc-nights-val">$0</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px;" id="calc-cleaning-row">
+                                <span>Tarifa limpieza</span>
+                                <span id="calc-cleaning-val">$0</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-top:15px; font-weight:bold; font-size:1.2rem; color:var(--clr-accent);">
+                                <span>Total</span>
+                                <span id="calc-total-val">$0</span>
+                            </div>
+                        </div>
+
+                        <button id="btn-whatsapp" class="btn-primary w-100 mt-20" style="display:none; font-size:1.1rem;">Reservar ahora</button>
+                        <p id="whatsapp-hint" class="hint-text mt-10" style="margin-top:15px;">Selecciona tus fechas en el calendario para reservar.</p>
+                        <p style="text-align:center; font-size:0.8rem; color:var(--clr-text-muted); margin-top:15px;">No se te cobrará ningún importe aún.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lo que debes saber -->
+            <div class="detail-section rules-section" style="margin-top: 40px; border-top: 1px solid var(--clr-border); padding-top: 40px;">
+                <h3 style="margin-bottom: 30px; font-size: 1.5rem;">Lo que debes saber</h3>
+                <div class="rules-grid">
+                    <div class="rule-col">
+                        <h4>Reglas de la casa</h4>
+                        <ul>
+                            <li><i class="ph ph-clock"></i> Llegada: 15:00 a 20:00</li>
+                            <li><i class="ph ph-clock"></i> Salida: 11:00</li>
+                            <li><i class="ph ph-prohibit"></i> No se admiten fiestas</li>
+                            <li><i class="ph ph-cigarette-slash"></i> Prohibido fumar</li>
+                        </ul>
+                    </div>
+                    <div class="rule-col">
+                        <h4>Seguridad y propiedad</h4>
+                        <ul>
+                            <li><i class="ph ph-camera"></i> Cámaras de seguridad en exteriores</li>
+                            <li><i class="ph ph-fire"></i> Extintor y detector de humo</li>
+                            <li><i class="ph ph-warning-circle"></i> Zona de naturaleza abierta</li>
+                        </ul>
+                    </div>
+                    <div class="rule-col">
+                        <h4>Política de cancelación</h4>
+                        <p style="color:var(--clr-text-muted); font-size:0.95rem; line-height:1.6;">Cancelación gratuita durante las primeras 48 horas. Después de ese plazo, se aplicará un cargo de retención dependiendo de la antelación y la política de temporadas altas.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cabañas Recomendadas -->
+            <div class="recommended-section" style="margin-top: 40px; border-top: 1px solid var(--clr-border); padding-top: 40px; padding-bottom: 60px;">
+                <h3 style="margin-bottom: 25px; font-size: 1.5rem;">Cabañas similares recomendadas</h3>
+                <div class="grid-container" id="cabins-recommended-grid">
+                    <!-- Inyectadas por JS -->
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Footer Simple -->
+        <footer class="footer-simple">
+            <div class="container text-center">
+                <p>&copy; 2026 Nature Retreats. Todos los derechos reservados.</p>
+                <div class="footer-links">
+                    <a href="#">Términos y condiciones</a> • 
+                    <a href="#">Privacidad</a>
+                </div>
+            </div>
+        </footer>
+    </article>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
